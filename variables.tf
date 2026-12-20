@@ -1,7 +1,7 @@
 variable "aws_region" {
   description = "Primary AWS region"
   type        = string
-  default     = "us-east-1"
+  default     = "eu-north-1"
 }
 
 variable "instance_name" {
@@ -13,5 +13,5 @@ variable "instance_name" {
 variable "instance_type" {
   description = "The EC2 instance's type"
   type        = string
-  default     = "t2.micro"		# Standard free tier type
+  default     = "t3.micro"
 }

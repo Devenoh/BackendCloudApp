@@ -1,9 +1,7 @@
-# FastAPI serves product endpoints; Uvicorn runs that ASGI application.
 fastapi
 uvicorn[standard]
-# SQLAlchemy and Pydantic map the product database and validate API payloads.
 sqlalchemy
 pydantic
-# Django owns accounts and sessions; this package allows React's local origin to call it.
 django
 django-cors-headers
+gunicorn

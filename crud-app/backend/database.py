@@ -4,7 +4,7 @@ from sqlalchemy.orm import sessionmaker
 import os
 
 # for CRUD we need a database and tutorial used SQLite
-SQLALCHEMY_DATABASE_URL = "sqlite:///./products.sqlite3"
+SQLALCHEMY_DATABASE_URL = os.environ.get("PRODUCT_DATABASE_URL", "sqlite:///./products.sqlite3")
 # put the URL as a variable instead of just in the engine declaration because I've changed the database a lot
 # IMPORTANT FOR READER : Set your own database path here ^^^ when you use this
 

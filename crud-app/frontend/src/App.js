@@ -4,7 +4,7 @@ import Users from './Users';
 import Navbar from './Navbar';
 import Subscriptions from './Subscriptions';
 
-const PRODUCT_API_BASE = 'http://localhost:8001';
+const PRODUCT_API_BASE = process.env.REACT_APP_PRODUCT_API_BASE || (process.env.NODE_ENV === 'development' ? 'http://localhost:8001' : '');
 
 function App() {
   const [user, setUser] = useState(null);
