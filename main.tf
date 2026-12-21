@@ -7,9 +7,7 @@ terraform {
 }
 
 
-provider "aws" {
-  region = var.aws_region
-}
+provider "aws" { region = var.aws_region }
 
 
 data "aws_ip_ranges" "ec2_instance_connect" {
@@ -18,8 +16,29 @@ data "aws_ip_ranges" "ec2_instance_connect" {
 }
 
 
-data "aws_ssm_parameter" "ubuntu_ami" {
-  name = "/aws/service/canonical/ubuntu/server/26.04/stable/current/amd64/hvm/ebs-gp3/ami-id"
+data "aws_ami" "ubuntu_ami" {
+  most_recent = true
+  owners      = ["099720109477"]
+
+  filter {
+    name   = "name"
+    values = ["ubuntu/images/hvm-ssd-gp3/ubuntu-resolute-26.04-amd64-server-*"]
+  }
+
+  filter {
+    name   = "architecture"
+    values = ["x86_64"]
+  }
+
+  filter {
+    name   = "root-device-type"
+    values = ["ebs"]
+  }
+
+  filter {
+    name   = "virtualization-type"
+    values = ["hvm"]
+  }
 }
 
 
@@ -61,7 +80,7 @@ resource "aws_security_group" "server_sg" {
 
 
 resource "aws_instance" "server" {
-  ami           = data.aws_ssm_parameter.ubuntu_ami.value
+  ami = data.aws_ami.ubuntu_ami.id
   instance_type = var.instance_type
 
   vpc_security_group_ids = [aws_security_group.server_sg.id]
