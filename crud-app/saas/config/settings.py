@@ -13,15 +13,18 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+import os
+from django.core.exceptions import ImproperlyConfigured
 
-SECRET_KEY = 'b0a4cc25d23e1b1b5ed52d99d240bf6d763631d39cd7bedbc4dd2412a29b24bb'
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
+if not SECRET_KEY:
+    raise ImproperlyConfigured("DJANGO_SECRET_KEY must be set")
 # DEVNOTE :  replace with a private environment value before deployment.
 
 
 DEBUG = False
 # DEVNOTE : Do not have this be True if you're deploying
 
-ALLOWED_HOSTS = ['http://scarletlistings.com']  # TODO : REALLY IMPORTANT CHANGE THE HOST TO THIS ON DEPLOYMENT!!
 
 
 INSTALLED_APPS = [
@@ -86,7 +89,6 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = 'static/'
-
 AUTH_USER_MODEL = 'users.User'
 
 # use custom hashing algorithm (look at hashers.py)
@@ -95,14 +97,17 @@ PASSWORD_HASHERS = ['users.hashers.CustomPBKDF2PasswordHasher',]
 # use email or username for logging in
 AUTHENTICATION_BACKENDS = ['users.backends.UsernameOrEmailBackend',]
 
-# frontend uses http://localhost:3000 and therefore Django must trust it and the ReST backend for CSRF-protected POSTs
-CSRF_TRUSTED_ORIGINS = [
-    "http://localhost:3000",
-    "http://localhost:8000/",
-]
-
-
-CORS_ALLOWED_ORIGINS = ["http://localhost:3000",]
+def env_list(name):
+    return [
+        value.strip()
+        for value in os.environ.get(name, "").split(",")
+        if value.strip()
+    ]
+ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS")
+CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
+CORS_ALLOWED_ORIGINS = env_list("DJANGO_CORS_ALLOWED_ORIGINS")
 CORS_ALLOW_CREDENTIALS = True
 CSRF_COOKIE_HTTPONLY = False  # frontend reads this cookie to copy the value into the X-CSRFToken header
 SESSION_COOKIE_HTTPONLY = True  # JS cannot read the login session cookie
+CSRF_COOKIE_SECURE = os.environ.get("DJANGO_CSRF_COOKIE_SECURE", "False").lower() == "true"
+SESSION_COOKIE_SECURE = os.environ.get("DJANGO_SESSION_COOKIE_SECURE", "False").lower() == "true"
